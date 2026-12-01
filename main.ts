@@ -25,6 +25,12 @@ if (ENTRY.trim() !== ENTRY) {
 if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
   throw new Error("entry must be a single line");
 }
+// Reject any remaining control character (e.g. tab, NUL, ESC, DEL, C1
+// controls): the gate is 1-159 printable characters, and a control char
+// could survive the newline check and corrupt the judge's read.
+if (/[\u0000-\u001F\u007F-\u009F]/.test(ENTRY)) {
+  throw new Error("entry contains a control character");
+}
 
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
